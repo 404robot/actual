@@ -39,6 +39,7 @@ import type {
   TransactionEntity,
 } from '@actual-app/core/types/models';
 
+import { FinancialText } from '#components/FinancialText';
 import {
   FLOATING_ACTION_BAR_BOTTOM,
   FLOATING_ACTION_BAR_HEIGHT,
@@ -61,6 +62,12 @@ import { ROW_HEIGHT, TransactionListItem } from './TransactionListItem';
 // The floating action bar's height and bottom offset, plus a small gap.
 const NOTIFICATION_BOTTOM_INSET =
   FLOATING_ACTION_BAR_BOTTOM + FLOATING_ACTION_BAR_HEIGHT + 5;
+
+// Child rows of scheduled (preview) splits are hidden; their parent row
+// already carries the full amount.
+function isDisplayedTransaction(transaction: TransactionEntity) {
+  return !isPreviewId(transaction.id) || !transaction.is_child;
+}
 
 type LoadingProps = {
   style?: CSSProperties;
@@ -118,6 +125,7 @@ export function TransactionList({
       id: string;
       date: TransactionEntity['date'];
       transactions: TransactionEntity[];
+      total: IntegerAmount;
     }[] = [];
     transactions.forEach(transaction => {
       if (
@@ -128,10 +136,15 @@ export function TransactionList({
           id: `${isPreviewId(transaction.id) ? 'preview/' : ''}${transaction.date}`,
           date: transaction.date,
           transactions: [],
+          total: 0,
         });
       }
 
-      sections[sections.length - 1].transactions.push(transaction);
+      const section = sections[sections.length - 1];
+      section.transactions.push(transaction);
+      if (isDisplayedTransaction(transaction)) {
+        section.total += transaction.amount;
+      }
     });
     return sections;
   }, [transactions]);
@@ -229,21 +242,28 @@ export function TransactionList({
                     backgroundColor: theme.pageBackground,
                     color: theme.tableHeaderText,
                     display: 'flex',
-                    justifyContent: 'center',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
                     paddingBottom: 4,
                     paddingTop: 4,
+                    paddingLeft: 14,
+                    paddingRight: 14,
+                    boxSizing: 'border-box',
                     position: 'sticky',
                     top: '0',
                     width: '100%',
                     zIndex: 10,
                   }}
                 >
-                  {monthUtils.format(section.date, 'MMMM dd, yyyy', locale)}
+                  <span>
+                    {monthUtils.format(section.date, 'MMMM dd, yyyy', locale)}
+                  </span>
+                  <FinancialText style={{ color: theme.tableHeaderText }}>
+                    {integerToCurrency(section.total)}
+                  </FinancialText>
                 </Header>
                 <Collection
-                  items={section.transactions.filter(
-                    t => !isPreviewId(t.id) || !t.is_child,
-                  )}
+                  items={section.transactions.filter(isDisplayedTransaction)}
                 >
                   {transaction => (
                     <ListBoxItem textValue={transaction.id} value={transaction}>
