@@ -4,6 +4,7 @@ import type { KeyboardEvent } from 'react';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
 import type {
   CategoryEntity,
@@ -13,12 +14,16 @@ import type {
 import type { DropPosition } from '#components/sort';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
+import { useCategoryBudgetValues } from '#hooks/useCategoryBudgetValues';
+import { useFormat } from '#hooks/useFormat';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useLocalPref } from '#hooks/useLocalPref';
 
 import { BudgetCategories } from './BudgetCategories';
+import { BudgetCategoryFilterBar } from './BudgetCategoryFilterBar';
 import { BudgetSummaries } from './BudgetSummaries';
 import { BudgetTotals } from './BudgetTotals';
+import { budgetCategoryFilters, matchesCategoryFilter } from './categoryFilter';
 import { MonthsProvider } from './MonthsContext';
 import type { MonthBounds } from './MonthsContext';
 import {
@@ -86,6 +91,57 @@ export function BudgetTable(props: BudgetTableProps) {
   );
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
+  // Kept per budget file in local storage, so it survives reloads and
+  // leaving the budget page
+  const [categoryFilterPref, setCategoryFilter] = useLocalPref(
+    'budget.categoryFilter',
+  );
+  // Fall back to all on a missing or unknown stored value
+  const categoryFilter =
+    categoryFilterPref && budgetCategoryFilters.includes(categoryFilterPref)
+      ? categoryFilterPref
+      : 'all';
+  const format = useFormat();
+
+  // Filter on the current month when it is on screen, else the first shown
+  const currentMonth = monthUtils.currentMonth();
+  const filterMonth =
+    !monthUtils.isBefore(currentMonth, startMonth) &&
+    monthUtils.isBefore(
+      currentMonth,
+      monthUtils.addMonths(startMonth, numMonths),
+    )
+      ? currentMonth
+      : startMonth;
+
+  // The categories the table would show without a filter
+  const shownCategories = categoryGroups
+    .filter(group => showHiddenCategories || !group.hidden)
+    .flatMap(group => group.categories ?? [])
+    .filter(category => showHiddenCategories || !category.hidden);
+
+  const categoryValues = useCategoryBudgetValues({
+    type: type === 'tracking' ? 'tracking' : 'envelope',
+    month: filterMonth,
+    categoryIds: shownCategories.map(category => category.id),
+    enabled: categoryFilter !== 'all',
+  });
+
+  const filteredCategoryIds =
+    categoryFilter === 'all'
+      ? null
+      : new Set(
+          shownCategories
+            .filter(category =>
+              matchesCategoryFilter(
+                categoryFilter,
+                categoryValues.get(category.id),
+                format.currency.decimalPlaces,
+              ),
+            )
+            .map(category => category.id),
+        );
+
   const [editing, setEditing] = useState<{ id: string; cell: string } | null>(
     null,
   );
@@ -171,7 +227,10 @@ export function BudgetTable(props: BudgetTableProps) {
         }
         return all.concat([
           { id: group.id, isGroup: true },
-          ...(group?.categories || []),
+          ...(group?.categories || []).filter(
+            category =>
+              !filteredCategoryIds || filteredCategoryIds.has(category.id),
+          ),
         ]);
       },
       [] as Array<
@@ -290,6 +349,11 @@ export function BudgetTable(props: BudgetTableProps) {
         monthBounds={monthBounds}
         type={type}
       >
+        <BudgetCategoryFilterBar
+          value={categoryFilter}
+          count={filteredCategoryIds?.size ?? shownCategories.length}
+          onChange={setCategoryFilter}
+        />
         <BudgetTotals
           toggleHiddenCategories={toggleHiddenCategories}
           expandAllCategories={expandAllCategories}
@@ -315,6 +379,7 @@ export function BudgetTable(props: BudgetTableProps) {
             <SchedulesProvider query={schedulesQuery}>
               <BudgetCategories
                 categoryGroups={categoryGroups}
+                filteredCategoryIds={filteredCategoryIds}
                 editingCell={editing}
                 onEditMonth={onEditMonth}
                 onEditName={onEditName}
