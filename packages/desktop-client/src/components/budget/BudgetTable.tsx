@@ -4,6 +4,7 @@ import type { KeyboardEvent } from 'react';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import * as monthUtils from '@actual-app/core/shared/months';
 import { q } from '@actual-app/core/shared/query';
 import type {
   CategoryEntity,
@@ -13,12 +14,20 @@ import type {
 import type { DropPosition } from '#components/sort';
 import { SchedulesProvider } from '#hooks/useCachedSchedules';
 import { useCategories } from '#hooks/useCategories';
+import { useCategoryBudgetValues } from '#hooks/useCategoryBudgetValues';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
+import { useFormat } from '#hooks/useFormat';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useLocalPref } from '#hooks/useLocalPref';
 
 import { BudgetCategories } from './BudgetCategories';
 import { BudgetSummaries } from './BudgetSummaries';
 import { BudgetTotals } from './BudgetTotals';
+import {
+  keepShownCategories,
+  matchesCategoryFilter,
+  resolveCategoryFilter,
+} from './categoryFilter';
 import { MonthsProvider } from './MonthsContext';
 import type { MonthBounds } from './MonthsContext';
 import {
@@ -86,6 +95,83 @@ export function BudgetTable(props: BudgetTableProps) {
   );
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
+  // Kept per budget file in local storage, so it survives reloads and
+  // leaving the budget page
+  const [categoryFilterPref, setCategoryFilter] = useLocalPref(
+    'budget.categoryFilter',
+  );
+  const isGoalTemplatesEnabled = useFeatureFlag('goalTemplatesEnabled');
+  const { filters: categoryFilters, active: categoryFilter } =
+    resolveCategoryFilter(categoryFilterPref, isGoalTemplatesEnabled);
+  const format = useFormat();
+
+  // Filter on the current month when it is on screen, else the first shown
+  const currentMonth = monthUtils.currentMonth();
+  const filterMonth =
+    !monthUtils.isBefore(currentMonth, startMonth) &&
+    monthUtils.isBefore(
+      currentMonth,
+      monthUtils.addMonths(startMonth, numMonths),
+    )
+      ? currentMonth
+      : startMonth;
+
+  // The categories the table would show without a filter
+  const shownCategories = categoryGroups
+    .filter(group => showHiddenCategories || !group.hidden)
+    .flatMap(group => group.categories ?? [])
+    .filter(category => showHiddenCategories || !category.hidden);
+
+  const isFiltering = categoryFilter !== 'all';
+  const { values: categoryValues, isLoaded: areCategoryValuesLoaded } =
+    useCategoryBudgetValues({
+      type: type === 'tracking' ? 'tracking' : 'envelope',
+      month: filterMonth,
+      categoryIds: shownCategories.map(category => category.id),
+      enabled: isFiltering,
+    });
+  // Until every value is in, matching would be guessed from partial data
+  const isFilterLoading = isFiltering && !areCategoryValuesLoaded;
+
+  const matchingCategoryIds =
+    isFiltering && !isFilterLoading
+      ? new Set(
+          shownCategories
+            .filter(category =>
+              matchesCategoryFilter(
+                categoryFilter,
+                categoryValues.get(category.id),
+                format.currency.decimalPlaces,
+              ),
+            )
+            .map(category => category.id),
+        )
+      : null;
+
+  // Rows stay until the filter or month changes, or the page is left, so a
+  // category edited out of the filter does not vanish mid-edit
+  const shownMatchesKey = `${categoryFilter}|${filterMonth}`;
+  const [shownMatches, setShownMatches] = useState<{
+    key: string;
+    ids: ReadonlySet<CategoryEntity['id']>;
+  } | null>(null);
+  const previousShownIds =
+    shownMatches?.key === shownMatchesKey ? shownMatches.ids : null;
+  const nextShownIds = matchingCategoryIds
+    ? keepShownCategories(previousShownIds, matchingCategoryIds)
+    : previousShownIds;
+  // Adjusting state while rendering, as React recommends over an effect
+  if (!isFiltering && shownMatches) {
+    // Forget the kept rows, so choosing a filter again starts afresh
+    setShownMatches(null);
+  } else if (nextShownIds && nextShownIds !== previousShownIds) {
+    setShownMatches({ key: shownMatchesKey, ids: nextShownIds });
+  }
+
+  const filteredCategoryIds = isFiltering
+    ? (nextShownIds ?? new Set<CategoryEntity['id']>())
+    : null;
+
   const [editing, setEditing] = useState<{ id: string; cell: string } | null>(
     null,
   );
@@ -171,7 +257,10 @@ export function BudgetTable(props: BudgetTableProps) {
         }
         return all.concat([
           { id: group.id, isGroup: true },
-          ...(group?.categories || []),
+          ...(group?.categories || []).filter(
+            category =>
+              !filteredCategoryIds || filteredCategoryIds.has(category.id),
+          ),
         ]);
       },
       [] as Array<
@@ -291,6 +380,14 @@ export function BudgetTable(props: BudgetTableProps) {
         type={type}
       >
         <BudgetTotals
+          categoryFilter={categoryFilter}
+          categoryFilters={categoryFilters}
+          categoryFilterCount={
+            matchingCategoryIds?.size ??
+            filteredCategoryIds?.size ??
+            shownCategories.length
+          }
+          onCategoryFilterChange={setCategoryFilter}
           toggleHiddenCategories={toggleHiddenCategories}
           expandAllCategories={expandAllCategories}
           collapseAllCategories={collapseAllCategories}
@@ -315,6 +412,8 @@ export function BudgetTable(props: BudgetTableProps) {
             <SchedulesProvider query={schedulesQuery}>
               <BudgetCategories
                 categoryGroups={categoryGroups}
+                filteredCategoryIds={filteredCategoryIds}
+                isFilterLoading={isFilterLoading}
                 editingCell={editing}
                 onEditMonth={onEditMonth}
                 onEditName={onEditName}
