@@ -12,6 +12,14 @@ function toPath(url: string): string {
   return decodeURIComponent(url.replace(/^file:\/\//, '')).replace(/\/$/, '');
 }
 
+// On iOS, Expo tells the kinds of arrays apart by the name of the constructor
+// and crashes on the engine's `Buffer`, which is a `Uint8Array` by another name
+function toPlainBytes(contents: string | Uint8Array): string | Uint8Array {
+  return typeof contents === 'string'
+    ? contents
+    : new Uint8Array(contents.buffer, contents.byteOffset, contents.byteLength);
+}
+
 const files: NativeHost['files'] = {
   list: path => new Directory(toUrl(path)).list().map(entry => entry.name),
   exists: path => Paths.info(toUrl(path)).exists,
@@ -24,7 +32,7 @@ const files: NativeHost['files'] = {
     // being killed half-way leaves the old file intact
     const temporary = new File(toUrl(`${path}.tmp`));
     temporary.create({ overwrite: true });
-    temporary.write(contents);
+    temporary.writeSync(toPlainBytes(contents));
     await temporary.move(new File(toUrl(path)), { overwrite: true });
   },
   async copy(from, to) {
