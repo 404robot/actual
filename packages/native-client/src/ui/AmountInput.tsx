@@ -1,5 +1,6 @@
+import type { Ref } from 'react';
 import { TextInput } from 'react-native';
-import type { TextInputProps } from 'react-native';
+import type { TextInputInstance, TextInputProps } from 'react-native';
 
 import { util } from '@actual-app/core/native';
 
@@ -15,6 +16,7 @@ type AmountInputProps = Omit<
 > & {
   value: number;
   onChange: (value: number) => void;
+  ref?: Ref<TextInputInstance>;
 };
 
 /**

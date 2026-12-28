@@ -9,6 +9,7 @@ import { headerItems } from '#navigation/header-items';
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
 import { AmountInput } from '#ui/AmountInput';
 import { FieldRow } from '#ui/FieldRow';
+import { focusOnceSettled } from '#ui/focus-once-settled';
 import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
 import { Segments } from '#ui/Segments';
@@ -70,7 +71,7 @@ export default function NewAccountScreen() {
             placeholder={t('Checking')}
             value={name}
             onChangeText={setName}
-            autoFocus
+            ref={focusOnceSettled}
           />
         </Section>
         <View style={styles.segments}>

@@ -180,6 +180,8 @@ export async function createBudget(name: string): Promise<Result> {
     return { error: result.error };
   }
   await refreshBudget();
+  // It was put on the server right away when signed in
+  void sync();
   return {};
 }
 

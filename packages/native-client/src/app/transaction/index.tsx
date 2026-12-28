@@ -18,6 +18,7 @@ import { AmountInput } from '#ui/AmountInput';
 import { DateRow } from '#ui/DateRow';
 import { formatDay } from '#ui/dates';
 import { FieldRow } from '#ui/FieldRow';
+import { focusOnceSettled } from '#ui/focus-once-settled';
 import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
 import { Segments } from '#ui/Segments';
@@ -149,7 +150,7 @@ export default function TransactionScreen() {
             value={draft.amount}
             onChange={amount => change({ amount: Math.abs(amount) })}
             editable={!isReadOnly}
-            autoFocus={isNew}
+            ref={isNew ? focusOnceSettled : undefined}
             style={[
               styles.amount,
               !draft.isExpense && draft.amount > 0 && { color: theme.positive },

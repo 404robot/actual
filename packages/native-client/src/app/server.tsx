@@ -11,6 +11,7 @@ import { useAction } from '#session/useAction';
 import { Button } from '#ui/Button';
 import { ErrorMessage } from '#ui/ErrorMessage';
 import { FieldRow } from '#ui/FieldRow';
+import { focusOnceSettled } from '#ui/focus-once-settled';
 import { FormButton } from '#ui/FormButton';
 import { Section } from '#ui/Section';
 
@@ -69,7 +70,7 @@ export default function ServerScreen() {
             textContentType="URL"
             autoCapitalize="none"
             autoCorrect={false}
-            autoFocus
+            ref={focusOnceSettled}
             returnKeyType="go"
             onSubmitEditing={() => !isEmpty && void connect()}
           />

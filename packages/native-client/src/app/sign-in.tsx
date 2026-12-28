@@ -17,6 +17,7 @@ import { useAction } from '#session/useAction';
 import { Button } from '#ui/Button';
 import { ErrorMessage } from '#ui/ErrorMessage';
 import { FieldRow } from '#ui/FieldRow';
+import { focusOnceSettled } from '#ui/focus-once-settled';
 import { FormButton } from '#ui/FormButton';
 import { Section } from '#ui/Section';
 import { Spinner } from '#ui/Spinner';
@@ -102,7 +103,7 @@ export default function SignInScreen() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              autoFocus
+              ref={focusOnceSettled}
               autoCapitalize="none"
               textContentType={isNewServer ? 'newPassword' : 'password'}
               autoComplete={isNewServer ? 'new-password' : 'current-password'}
