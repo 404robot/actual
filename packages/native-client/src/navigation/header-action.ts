@@ -1,4 +1,4 @@
-import type { SymbolName } from '#ui/Symbol';
+import type { SymbolName } from '#ui/Icon';
 
 export type HeaderAction = {
   label: string;

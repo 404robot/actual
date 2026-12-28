@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import { Symbol } from '#ui/Symbol';
+import { Icon } from '#ui/Icon';
 import { useTheme } from '#ui/theme';
 
 import type { HeaderAction } from './header-action';
@@ -27,7 +27,7 @@ export function HeaderButton({
         (pressed || isDisabled) && styles.faded,
       ]}
     >
-      <Symbol
+      <Icon
         name={symbol}
         size={24}
         color={isPrimary ? theme.onAccentFill : theme.accent}

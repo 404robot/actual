@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ListedTransaction } from '#data/queries';
 import { formatDay } from '#ui/dates';
+import { Icon } from '#ui/Icon';
 import { Amount, useMoneyFormat } from '#ui/money';
-import { Symbol } from '#ui/Symbol';
 import { Text } from '#ui/Text';
 import { useTheme } from '#ui/theme';
 
@@ -73,7 +73,7 @@ export function TransactionRow({
         color={transaction.amount > 0 ? 'positive' : 'text'}
         hasPlusSign
       />
-      <Symbol
+      <Icon
         name={transaction.isCleared ? 'cleared' : 'uncleared'}
         size={16}
         color={transaction.isCleared ? theme.positive : theme.textTertiary}

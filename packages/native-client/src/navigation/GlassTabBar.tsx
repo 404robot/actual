@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import * as Haptics from 'expo-haptics';
 
-import { Symbol } from '#ui/Symbol';
+import { Icon } from '#ui/Icon';
 import { Text } from '#ui/Text';
 import { useTheme } from '#ui/theme';
 
@@ -66,7 +66,7 @@ export function GlassTabBar({
                 },
               ]}
             >
-              <Symbol
+              <Icon
                 name={symbol}
                 size={24}
                 color={isSelected ? theme.accent : theme.textSecondary}

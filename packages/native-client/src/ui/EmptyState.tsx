@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Symbol } from './Symbol';
-import type { SymbolName } from './Symbol';
+import { Icon } from './Icon';
+import type { SymbolName } from './Icon';
 import { Text } from './Text';
 import { useTheme } from './theme';
 
@@ -22,7 +22,7 @@ export function EmptyState({
   const theme = useTheme();
   return (
     <View style={styles.container}>
-      <Symbol name={symbol} size={48} color={theme.textTertiary} />
+      <Icon name={symbol} size={48} color={theme.textTertiary} />
       <Text variant="title3" style={styles.centered}>
         {title}
       </Text>

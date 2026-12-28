@@ -34,14 +34,17 @@ export const symbols = {
 
 export type SymbolName = keyof typeof symbols;
 
-type SymbolProps = {
+type IconProps = {
   name: SymbolName;
   size?: number;
   color: ColorValue;
 };
 
-/** Decorative: whatever contains the symbol has to carry the label. */
-export function Symbol({ name, size = 22, color }: SymbolProps) {
+/**
+ * Decorative: whatever contains the icon has to carry the label. Don't name a
+ * component `Symbol`: React Compiler uses the global of that name.
+ */
+export function Icon({ name, size = 22, color }: IconProps) {
   return (
     <SymbolView
       name={symbols[name]}

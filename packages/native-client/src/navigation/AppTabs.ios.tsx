@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { symbols } from '#ui/Symbol';
+import { symbols } from '#ui/Icon';
 import { useTheme } from '#ui/theme';
 
 import { getTabs } from './tabs';

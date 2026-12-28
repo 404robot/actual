@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Symbol } from './Symbol';
-import type { SymbolName } from './Symbol';
+import { Icon } from './Icon';
+import type { SymbolName } from './Icon';
 import { Text } from './Text';
 import { useTheme } from './theme';
 
@@ -42,7 +42,7 @@ export function Row({
   const content = (
     <>
       {symbol && (
-        <Symbol
+        <Icon
           name={symbol}
           color={isDimmed ? theme.textTertiary : theme.accent}
         />
@@ -75,10 +75,8 @@ export function Row({
       ) : (
         value
       )}
-      {isSelected && <Symbol name="confirm" size={18} color={theme.accent} />}
-      {hasChevron && (
-        <Symbol name="next" size={14} color={theme.textTertiary} />
-      )}
+      {isSelected && <Icon name="confirm" size={18} color={theme.accent} />}
+      {hasChevron && <Icon name="next" size={14} color={theme.textTertiary} />}
     </>
   );
 

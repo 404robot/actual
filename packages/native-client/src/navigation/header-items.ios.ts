@@ -1,6 +1,6 @@
 import type { NativeStackNavigationOptions } from 'expo-router/native-stack';
 
-import { symbols } from '#ui/Symbol';
+import { symbols } from '#ui/Icon';
 
 import type { HeaderAction, HeaderActions } from './header-action';
 

@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import type { SymbolName } from '#ui/Symbol';
+import type { SymbolName } from '#ui/Icon';
 
 type Tab = { route: string; symbol: SymbolName; label: string };
 
