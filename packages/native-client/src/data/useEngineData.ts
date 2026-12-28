@@ -36,7 +36,8 @@ export function useEngineData<T>(
       try {
         const result = await loadLatest();
         if (isActive && request === latestRequest) {
-          setData(result);
+          // Not `setData(result)`: React would call a result that is a function
+          setData(() => result);
         }
       } catch (error) {
         // Also happens when the budget is closed while a screen still loads
