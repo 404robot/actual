@@ -1,6 +1,17 @@
 import { monthUtils, q, send } from '@actual-app/core/native';
 
-type Transaction = Awaited<ReturnType<typeof fetchTransaction>>;
+import { query } from '#data/queries';
+
+/** One part of a transaction that is split over several categories. */
+export type DraftSplit = {
+  id: string;
+  categoryId: string | null;
+  /** Negative when it goes the other way, like a refund within a purchase. */
+  amount: number;
+  notes: string;
+  /** Only when it is not the payee of the whole transaction. */
+  payeeId: string | null;
+};
 
 /** A transaction while it is being entered or changed. */
 export type Draft = {
@@ -17,8 +28,10 @@ export type Draft = {
   isCleared: boolean;
   /** Locked in by a reconciliation. */
   isReconciled: boolean;
-  /** Splits can only be looked at. */
-  isSplit: boolean;
+  /** Empty for a transaction with a single category. */
+  splits: DraftSplit[];
+  /** What was saved before, to find the ones that were removed. */
+  savedSplitIds: string[];
 };
 
 export type DraftAccount = {
@@ -101,58 +114,89 @@ export function createDraft(
     notes: '',
     isCleared: false,
     isReconciled: false,
-    isSplit: false,
+    splits: [],
+    savedSplitIds: [],
   };
 }
 
-async function fetchTransaction(id: string) {
-  const { data } = await send(
-    'query',
+type StoredTransaction = {
+  id: string;
+  account: string;
+  payee: string | null;
+  category: string | null;
+  amount: number;
+  date: string;
+  notes: string | null;
+  cleared: boolean;
+  reconciled: boolean;
+  is_child: boolean;
+  parent_id: string | null;
+};
+
+function fetchTransactions(filter: Record<string, unknown>) {
+  return query<StoredTransaction>(
     q('transactions')
-      .filter({ id })
+      .filter(filter)
       .options({ splits: 'all' })
       .select('*')
-      .serialize(),
+      .orderBy([{ sort_order: 'desc' }, 'id']),
   );
-  return (
-    data as Array<{
-      id: string;
-      account: string;
-      payee: string | null;
-      category: string | null;
-      amount: number;
-      date: string;
-      notes: string | null;
-      cleared: boolean;
-      reconciled: boolean;
-      is_parent: boolean;
-      is_child: boolean;
-    }>
-  ).at(0);
 }
 
 export async function loadDraft(
   id: string,
-  { payees }: DraftChoices,
+  choices: DraftChoices,
 ): Promise<Draft | null> {
-  const transaction: Transaction = await fetchTransaction(id);
+  const [transaction] = await fetchTransactions({ id });
   if (!transaction) {
     return null;
   }
-  const payee = payees.find(other => other.id === transaction.payee);
+  if (transaction.is_child && transaction.parent_id) {
+    return loadDraft(transaction.parent_id, choices);
+  }
+  const parts = await fetchTransactions({ parent_id: id });
+  // The web app moves the payee of a split to its parts
+  const payeeId = transaction.payee ?? parts[0]?.payee;
+  const payee = choices.payees.find(other => other.id === payeeId);
+  const isExpense = transaction.amount <= 0;
   return {
     id: transaction.id,
     accountId: transaction.account,
     payee: payee ? { id: payee.id, name: payee.name } : null,
     categoryId: transaction.category,
-    isExpense: transaction.amount <= 0,
+    isExpense,
     amount: Math.abs(transaction.amount),
     date: transaction.date,
     notes: transaction.notes ?? '',
     isCleared: transaction.cleared,
     isReconciled: transaction.reconciled,
-    isSplit: transaction.is_parent || transaction.is_child,
+    splits: parts.map(part => ({
+      id: part.id,
+      categoryId: part.category,
+      amount: isExpense ? 0 - part.amount : part.amount,
+      notes: part.notes ?? '',
+      payeeId: part.payee === payeeId ? null : part.payee,
+    })),
+    savedSplitIds: parts.map(part => part.id),
   };
+}
+
+export function createSplit(split: Partial<DraftSplit> = {}): DraftSplit {
+  return {
+    id: crypto.randomUUID(),
+    categoryId: null,
+    amount: 0,
+    notes: '',
+    payeeId: null,
+    ...split,
+  };
+}
+
+/** What is not in any part yet; has to be nothing before saving. */
+export function getUnsplitAmount({ amount, splits }: Draft): number {
+  return splits.length === 0
+    ? 0
+    : amount - splits.reduce((total, split) => total + split.amount, 0);
 }
 
 function getTransferAccount(draft: Draft, choices: DraftChoices) {
@@ -217,28 +261,63 @@ export async function applyRules(draft: Draft): Promise<Draft> {
 
 export async function saveDraft(draft: Draft, choices: DraftChoices) {
   const { accountId, payee } = draft;
-  if (!accountId || draft.isSplit) {
-    return;
+  if (!accountId || getUnsplitAmount(draft) !== 0) {
+    throw new Error('The transaction is not complete');
   }
   const payeeId = !payee
     ? null
     : 'id' in payee
       ? payee.id
       : await send('payee-create', { name: payee.newName });
+  const id = draft.id ?? crypto.randomUUID();
+  const fields = toFields(draft, payeeId, accountId);
+  const isSplit = draft.splits.length > 0;
+  const hasCategory = !isSplit && canHaveCategory(draft, choices);
   const transaction = {
-    id: draft.id ?? crypto.randomUUID(),
-    ...toFields(draft, payeeId, accountId),
-    // The engine tells "no category" from "leave it as it is" by null
-    category: (canHaveCategory(draft, choices) ? draft.categoryId : null) as
-      | string
-      | undefined,
+    id,
+    ...fields,
+    category: toCategory(hasCategory ? draft.categoryId : null),
+    ...((isSplit || draft.savedSplitIds.length > 0) && {
+      is_parent: isSplit,
+      error: null,
+    }),
   };
+  const parts = draft.splits.map((split, index) => ({
+    id: split.id,
+    ...fields,
+    amount: draft.isExpense ? 0 - split.amount : split.amount,
+    payee: split.payeeId ?? payeeId,
+    category: toCategory(split.categoryId),
+    notes: split.notes.trim(),
+    reconciled: draft.isReconciled,
+    is_child: true,
+    parent_id: id,
+    // Keeps the order they were entered in
+    sort_order: -(index + 1),
+  }));
+  const keptIds = new Set(draft.splits.map(split => split.id));
+  const isNewPart = (part: { id: string }) =>
+    !draft.savedSplitIds.includes(part.id);
+
   const { 'learn-categories': learnCategories = 'true' } =
     await send('preferences/get');
   await send('transactions-batch-update', {
-    [draft.id ? 'updated' : 'added']: [transaction],
+    added: [...(draft.id ? [] : [transaction]), ...parts.filter(isNewPart)],
+    updated: [
+      ...(draft.id ? [transaction] : []),
+      ...parts.filter(part => !isNewPart(part)),
+    ],
+    deleted: draft.savedSplitIds
+      .filter(savedId => !keptIds.has(savedId))
+      .map(savedId => ({ id: savedId })),
     learnCategories: String(learnCategories) === 'true',
   });
+}
+
+// The engine tells "no category" from "leave it as it is" by null, which its
+// types don't know about
+function toCategory(id: string | null) {
+  return id as string | undefined;
 }
 
 export async function deleteTransaction(id: string) {

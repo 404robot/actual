@@ -29,6 +29,14 @@ export const symbols = {
   download: { ios: 'icloud.and.arrow.down', android: 'cloud_download' },
   locked: { ios: 'lock.fill', android: 'lock' },
   today: { ios: 'calendar', android: 'today' },
+  reports: { ios: 'chart.bar.fill', android: 'bar_chart' },
+  schedule: { ios: 'calendar.badge.clock', android: 'event_repeat' },
+  categories: { ios: 'folder', android: 'folder' },
+  payees: { ios: 'person.2', android: 'group' },
+  bank: { ios: 'arrow.down.circle', android: 'download' },
+  edit: { ios: 'pencil', android: 'edit' },
+  remove: { ios: 'minus.circle.fill', android: 'do_not_disturb_on' },
+  favorite: { ios: 'star.fill', android: 'star' },
   empty: { ios: 'tray', android: 'inbox' },
 } satisfies Record<string, SymbolNames>;
 

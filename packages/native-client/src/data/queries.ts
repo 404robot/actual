@@ -6,11 +6,13 @@ export type AccountSummary = {
   isOffBudget: boolean;
   isClosed: boolean;
   balance: number;
+  /** Set for accounts that get their transactions from a bank. */
+  bankLink: { needsAttention: boolean } | null;
 };
 
 type Row = Record<string, unknown>;
 
-async function query<T>(builder: ReturnType<typeof q>): Promise<T[]> {
+export async function query<T>(builder: ReturnType<typeof q>): Promise<T[]> {
   const { data } = await send('query', builder.serialize());
   return data as T[];
 }
@@ -32,6 +34,14 @@ export async function loadAccounts(): Promise<AccountSummary[]> {
     isOffBudget: Boolean(account.offbudget),
     isClosed: Boolean(account.closed),
     balance: totals.get(account.id) ?? 0,
+    bankLink:
+      account.account_id && account.bankId
+        ? {
+            needsAttention:
+              account.bank_sync_status === 'reauth-required' ||
+              account.bank_sync_status === 'attention-required',
+          }
+        : null,
   }));
 }
 
@@ -99,7 +109,7 @@ export async function loadTransactions(
     categoryName: string | null;
     accountName: string;
     isOffBudget: boolean;
-    subtransactions?: unknown[];
+    subtransactions?: Array<{ payeeName?: string | null }>;
   }>(
     q('transactions')
       .filter({ $and: conditions })
@@ -124,7 +134,8 @@ export async function loadTransactions(
     isTransfer: row.transfer_id != null,
     isStartingBalance: row.starting_balance_flag,
     isOffBudget: Boolean(row.isOffBudget),
-    payeeName: row.payeeName,
+    // The web app moves the payee of a split to its parts
+    payeeName: row.payeeName ?? row.subtransactions?.[0]?.payeeName ?? null,
     categoryName: row.categoryName,
     accountName: row.accountName,
     splitCount: row.subtransactions?.length ?? 0,
@@ -153,6 +164,8 @@ export type BudgetMonth = {
   toBudget: number;
   totalIncome: number;
   totalSpent: number;
+  /** Money of this month that is kept for the next one. */
+  held: number;
   groups: BudgetGroup[];
 };
 
@@ -191,6 +204,7 @@ export async function loadBudgetMonth(month: string): Promise<BudgetMonth> {
     toBudget: result.toBudget,
     totalIncome: result.totalIncome,
     totalSpent: result.totalSpent,
+    held: result.forNextMonth ?? 0,
     groups: (
       result.categoryGroups as unknown as Array<
         ApiFigures & { categories: ApiFigures[] }

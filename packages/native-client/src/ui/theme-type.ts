@@ -21,4 +21,7 @@ export type Theme = {
   positive: ColorValue;
   negative: ColorValue;
   warning: ColorValue;
+  /** Marks in charts, checked for contrast and color blindness together. */
+  chartFirst: ColorValue;
+  chartSecond: ColorValue;
 };

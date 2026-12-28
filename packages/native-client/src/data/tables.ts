@@ -7,3 +7,17 @@ export const TRANSACTION_TABLES = [
   'payees',
   'payee_mapping',
 ];
+
+export const CATEGORY_TABLES = [
+  'categories',
+  'category_groups',
+  'category_mapping',
+  'preferences',
+];
+
+export const SCHEDULE_TABLES = [
+  'schedules',
+  'schedules_next_date',
+  'rules',
+  ...TRANSACTION_TABLES,
+];

@@ -11,8 +11,11 @@ import { useEngineData } from '#data/useEngineData';
 import { headerItems } from '#navigation/header-items';
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
 import { useNewTransaction } from '#navigation/useNewTransaction';
+import { BankSyncRow } from '#session/BankSyncRow';
+import { useBankSync } from '#session/useBankSync';
 import { usePullToSync } from '#session/usePullToSync';
 import { EmptyState } from '#ui/EmptyState';
+import { ErrorMessage } from '#ui/ErrorMessage';
 import { Amount } from '#ui/money';
 import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
@@ -24,6 +27,7 @@ export default function AccountsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const pullToSync = usePullToSync();
+  const bankSync = useBankSync();
   const newTransaction = useNewTransaction();
   const accounts = useEngineData('accounts', loadAccounts, {
     tables: TRANSACTION_TABLES,
@@ -31,6 +35,7 @@ export default function AccountsScreen() {
   const [isShowingClosed, setIsShowingClosed] = useState(false);
 
   const open = accounts?.filter(account => !account.isClosed) ?? [];
+  const linked = open.filter(account => account.bankLink);
   const closed = accounts?.filter(account => account.isClosed) ?? [];
 
   return (
@@ -63,6 +68,16 @@ export default function AccountsScreen() {
                 adjustsFontSizeToFit
               />
             </View>
+          </Section>
+        )}
+        <ErrorMessage message={bankSync.error} />
+        {linked.length > 0 && (
+          <Section>
+            <BankSyncRow
+              title={t('Get transactions from the bank')}
+              bankSync={bankSync}
+              accounts={linked}
+            />
           </Section>
         )}
         <AccountSection

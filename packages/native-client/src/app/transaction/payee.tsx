@@ -22,6 +22,8 @@ export default function PayeePicker() {
           title: t('Transfer to or from'),
           options: choices.payees.filter(
             ({ transferAccountId }) =>
+              // A transfer has no categories to split it over
+              draft.splits.length === 0 &&
               transferAccountId != null &&
               transferAccountId !== draft.accountId &&
               !closedAccounts.has(transferAccountId),

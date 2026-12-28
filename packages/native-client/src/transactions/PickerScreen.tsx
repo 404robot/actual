@@ -9,13 +9,20 @@ import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
 import { useTheme } from '#ui/theme';
 
-type Option = { id: string; name: string };
+export type Option = {
+  id: string;
+  name: string;
+  /** At the end of the row, such as a balance. */
+  detail?: string;
+};
 
-type PickerScreenProps = {
+export type PickerScreenProps = {
   sections: Array<{ id: string; title?: string; options: Option[] }>;
   selectedId: string | null;
   onSelect: (option: Option | null) => void;
   hasSearch?: boolean;
+  /** Offers no way to choose nothing. */
+  isRequired?: boolean;
   /** Offers to make what was searched for. */
   onCreate?: (name: string) => void;
 };
@@ -29,6 +36,7 @@ export function PickerScreen({
   selectedId,
   onSelect,
   hasSearch = false,
+  isRequired = false,
   onCreate,
 }: PickerScreenProps) {
   const { t } = useTranslation();
@@ -85,7 +93,7 @@ export function PickerScreen({
             />
           </Section>
         )}
-        {selectedId != null && wanted === '' && (
+        {!isRequired && selectedId != null && wanted === '' && (
           <Section>
             <Row
               title={t('None')}
@@ -103,6 +111,7 @@ export function PickerScreen({
               <Row
                 key={option.id}
                 title={option.name}
+                value={option.detail}
                 isSelected={option.id === selectedId}
                 onPress={() => {
                   onSelect(option);
@@ -120,7 +129,7 @@ export function PickerScreen({
   );
 }
 
-function simplify(text: string) {
+export function simplify(text: string) {
   return text
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')

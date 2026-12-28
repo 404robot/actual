@@ -75,6 +75,8 @@ export function GlassTabBar({
                 variant="caption"
                 color={isSelected ? 'accent' : 'textSecondary'}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
                 maxFontSizeMultiplier={1.2}
                 style={isSelected && styles.selectedLabel}
               >

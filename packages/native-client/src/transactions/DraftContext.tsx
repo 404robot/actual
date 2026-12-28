@@ -2,12 +2,13 @@ import { createContext, use, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { applyRules, createDraft, loadDraft, loadDraftChoices } from './draft';
-import type { Draft, DraftChoices } from './draft';
+import type { Draft, DraftChoices, DraftSplit } from './draft';
 
 type DraftContextValue = {
   draft: Draft;
   choices: DraftChoices;
   change: (changes: Partial<Draft>) => void;
+  changeSplit: (id: string, changes: Partial<DraftSplit>) => void;
   /** Also runs the rules, which may know the category of the payee. */
   choosePayee: (payee: Draft['payee']) => void;
 };
@@ -66,6 +67,18 @@ export function DraftProvider({
     setDraft(current => current && { ...current, ...changes });
   }
 
+  function changeSplit(id: string, changes: Partial<DraftSplit>) {
+    setDraft(
+      current =>
+        current && {
+          ...current,
+          splits: current.splits.map(split =>
+            split.id === id ? { ...split, ...changes } : split,
+          ),
+        },
+    );
+  }
+
   async function choosePayee(payee: Draft['payee']) {
     change({ payee });
     const { categoryId: category, notes } = await applyRules({
@@ -88,6 +101,7 @@ export function DraftProvider({
         draft,
         choices,
         change,
+        changeSplit,
         choosePayee: payee => void choosePayee(payee),
       }}
     >

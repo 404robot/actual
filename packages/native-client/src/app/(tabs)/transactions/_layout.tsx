@@ -12,6 +12,7 @@ export default function TransactionsLayout() {
         name="index"
         options={{ title: t('Transactions'), headerLargeTitleEnabled: true }}
       />
+      <Stack.Screen name="schedules" options={{ title: t('Schedules') }} />
     </TabStack>
   );
 }

@@ -12,6 +12,8 @@ export default function SettingsLayout() {
         name="index"
         options={{ title: t('Settings'), headerLargeTitleEnabled: true }}
       />
+      <Stack.Screen name="categories" options={{ title: t('Categories') }} />
+      <Stack.Screen name="payees" options={{ title: t('Payees') }} />
     </TabStack>
   );
 }

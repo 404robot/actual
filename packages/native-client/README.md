@@ -11,13 +11,18 @@ web view. Both can be installed next to each other.
 
 - Connect to a server with a password or OpenID, or go without one
 - Open, download, create and upload budgets, including end-to-end encrypted ones
-- Envelope and tracking budgets, accounts, transactions and transfers,
-  with your rules filling in categories
+- Envelope and tracking budgets, with moving money between categories, covering
+  overspending and holding money for the next month
+- Accounts, transactions, transfers and splits, with your rules filling in
+  categories
+- Adding, renaming, hiding and deleting categories, and merging payees
+- Reconciling, and getting transactions for accounts linked to a bank
+- Schedules: what is due, adding it, skipping it, and changing schedules
+- Reports of net worth, income and spending, and spending by category
 - Offline use, with changes syncing once the server can be reached
 
-Not included yet: reports, schedules, editing rules, payees and categories,
-changing split transactions, reconciling, bank sync, importing files, and
-languages other than English.
+Not included yet: editing rules, linking accounts to a bank, importing files,
+budget templates, custom reports, and languages other than English.
 
 ## Running it
 
@@ -56,4 +61,4 @@ Android `GlassScreen` and `GlassTabBar` draw frosted glass, from Android 12 on.
 
 `yarn workspace native-client test` runs the engine as it is built for phones,
 on Node, against a real sync server: signing in, offline edits on two devices,
-encryption and everything the transaction form saves.
+encryption and everything the forms save.

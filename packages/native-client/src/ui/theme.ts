@@ -18,6 +18,8 @@ const light = {
   positive: '#147d64',
   negative: '#cf1124',
   warning: '#8d5a00',
+  chartFirst: '#8719e0',
+  chartSecond: '#159a78',
 } satisfies Theme;
 
 const dark = {
@@ -36,6 +38,8 @@ const dark = {
   positive: '#4fd1ae',
   negative: '#ff8087',
   warning: '#f5c451',
+  chartFirst: '#9446ed',
+  chartSecond: '#1f9c7c',
 } satisfies Theme;
 
 export function useTheme(): Theme {

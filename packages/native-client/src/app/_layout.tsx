@@ -89,6 +89,24 @@ function Screens() {
           name="new-account"
           options={{ presentation: 'modal', title: t('New account') }}
         />
+        {/* These set their own title */}
+        {[
+          'edit-account',
+          'reconcile',
+          'edit-category',
+          'edit-group',
+          'edit-payee',
+          'edit-schedule',
+          'move-money',
+          'month',
+          'choose',
+        ].map(name => (
+          <Stack.Screen
+            key={name}
+            name={name}
+            options={{ presentation: 'modal', title: '' }}
+          />
+        ))}
       </Stack.Protected>
       <Stack.Screen
         name="new-budget"

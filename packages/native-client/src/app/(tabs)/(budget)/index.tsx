@@ -7,6 +7,7 @@ import { Stack, useRouter } from 'expo-router';
 
 import { loadBudgetBounds, loadBudgetMonth } from '#data/queries';
 import type { BudgetCategory, BudgetMonth } from '#data/queries';
+import { CATEGORY_TABLES } from '#data/tables';
 import { useEngineData } from '#data/useEngineData';
 import { headerItems } from '#navigation/header-items';
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
@@ -19,13 +20,6 @@ import { Section } from '#ui/Section';
 import { Spinner } from '#ui/Spinner';
 import { SyncNotice } from '#ui/SyncNotice';
 import { Text } from '#ui/Text';
-
-const CATEGORY_TABLES = [
-  'categories',
-  'category_groups',
-  'category_mapping',
-  'preferences',
-];
 
 export default function BudgetScreen() {
   const { t } = useTranslation();
@@ -123,7 +117,8 @@ function Budget({ budget }: { budget: BudgetMonth }) {
 
 function Summary({ budget }: { budget: BudgetMonth }) {
   const { t } = useTranslation();
-  const { isTracking, toBudget, totalIncome, totalSpent } = budget;
+  const router = useRouter();
+  const { isTracking, toBudget, totalIncome, totalSpent, held } = budget;
   // A tracking budget compares what came in with what went out
   const amount = isTracking ? totalIncome + totalSpent : toBudget;
   const label = isTracking
@@ -151,6 +146,19 @@ function Summary({ budget }: { budget: BudgetMonth }) {
       <Row
         title={t('Spent')}
         value={<Amount color="textSecondary" value={totalSpent} />}
+      />
+      {held !== 0 && (
+        <Row
+          title={t('Held for next month')}
+          value={<Amount color="textSecondary" value={held} />}
+        />
+      )}
+      <Row
+        title={t('Budget the whole month')}
+        isAction
+        onPress={() =>
+          router.push({ pathname: '/month', params: { month: budget.month } })
+        }
       />
     </Section>
   );

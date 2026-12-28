@@ -6,7 +6,7 @@
   "license": "MIT",
   "main": "index.ts",
   "imports": {
-    "#data/queries": "./src/data/queries.ts",
+    "#data/*": "./src/data/*.ts",
     "#transactions/draft": "./src/transactions/draft.ts"
   },
   "scripts": {

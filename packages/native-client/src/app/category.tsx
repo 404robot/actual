@@ -129,6 +129,21 @@ function CategoryForm({ category, month, isTracking }: CategoryFormProps) {
             value={<Amount value={category.balance} tone="both" />}
           />
         )}
+        {!category.isIncome && !isTracking && category.balance !== 0 && (
+          <Row
+            title={
+              category.balance < 0 ? t('Cover overspending') : t('Move money')
+            }
+            isAction
+            onPress={() => {
+              router.back();
+              router.push({
+                pathname: '/move-money',
+                params: { categoryId: category.id, month },
+              });
+            }}
+          />
+        )}
         {!category.isIncome && (
           <Row
             title={t('Roll over overspending')}

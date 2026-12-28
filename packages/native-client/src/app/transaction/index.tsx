@@ -10,13 +10,14 @@ import { ScreenScrollView } from '#navigation/ScreenScrollView';
 import {
   canHaveCategory,
   deleteTransaction,
+  getUnsplitAmount,
   isTransfer,
   saveDraft,
 } from '#transactions/draft';
 import { useDraft } from '#transactions/DraftContext';
+import { SplitSection } from '#transactions/SplitSection';
 import { AmountInput } from '#ui/AmountInput';
 import { DateRow } from '#ui/DateRow';
-import { formatDay } from '#ui/dates';
 import { FieldRow } from '#ui/FieldRow';
 import { focusOnceSettled } from '#ui/focus-once-settled';
 import { Row } from '#ui/Row';
@@ -31,7 +32,8 @@ export default function TransactionScreen() {
   const { draft, choices, change } = useDraft();
   const [isSaving, setIsSaving] = useState(false);
 
-  const isReadOnly = draft.isSplit;
+  const isSplit = draft.splits.length > 0;
+  const unsplitAmount = getUnsplitAmount(draft);
   const isNew = draft.id == null;
   const account = choices.accounts.find(({ id }) => id === draft.accountId);
   const category = choices.categoryGroups
@@ -104,29 +106,24 @@ export default function TransactionScreen() {
         options={headerItems({
           left: [
             {
-              label: isReadOnly ? t('Close') : t('Cancel'),
+              label: t('Cancel'),
               symbol: 'close',
               onPress: close,
             },
           ],
-          right: isReadOnly
-            ? undefined
-            : [
-                {
-                  label: t('Save'),
-                  symbol: 'confirm',
-                  isPrimary: true,
-                  isDisabled: isSaving || !draft.accountId,
-                  onPress: save,
-                },
-              ],
+          right: [
+            {
+              label: t('Save'),
+              symbol: 'confirm',
+              isPrimary: true,
+              isDisabled: isSaving || !draft.accountId || unsplitAmount !== 0,
+              onPress: save,
+            },
+          ],
         })}
       />
       <ScreenScrollView>
-        <View
-          style={styles.direction}
-          pointerEvents={isReadOnly ? 'none' : 'auto'}
-        >
+        <View style={styles.direction}>
           <Segments
             options={[
               { value: 'expense', label: t('Expense') },
@@ -136,20 +133,11 @@ export default function TransactionScreen() {
             onChange={value => change({ isExpense: value === 'expense' })}
           />
         </View>
-        <Section
-          footer={
-            isReadOnly
-              ? t(
-                  'This transaction is split over several categories. Change it in the web or desktop app.',
-                )
-              : undefined
-          }
-        >
+        <Section>
           <AmountInput
             accessibilityLabel={t('Amount')}
             value={draft.amount}
             onChange={amount => change({ amount: Math.abs(amount) })}
-            editable={!isReadOnly}
             ref={isNew ? focusOnceSettled : undefined}
             style={[
               styles.amount,
@@ -161,21 +149,15 @@ export default function TransactionScreen() {
           <Row
             title={t('Payee')}
             value={payeeName ?? t('None')}
-            hasChevron={!isReadOnly}
-            onPress={
-              isReadOnly ? undefined : () => router.push('/transaction/payee')
-            }
+            hasChevron
+            onPress={() => router.push('/transaction/payee')}
           />
-          {canHaveCategory(draft, choices) ? (
+          {isSplit ? null : canHaveCategory(draft, choices) ? (
             <Row
               title={t('Category')}
-              value={draft.isSplit ? t('Split') : (category?.name ?? t('None'))}
-              hasChevron={!isReadOnly}
-              onPress={
-                isReadOnly
-                  ? undefined
-                  : () => router.push('/transaction/category')
-              }
+              value={category?.name ?? t('None')}
+              hasChevron
+              onPress={() => router.push('/transaction/category')}
             />
           ) : (
             <Row
@@ -188,21 +170,16 @@ export default function TransactionScreen() {
           <Row
             title={t('Account')}
             value={account?.name ?? t('None')}
-            hasChevron={!isReadOnly}
-            onPress={
-              isReadOnly ? undefined : () => router.push('/transaction/account')
-            }
+            hasChevron
+            onPress={() => router.push('/transaction/account')}
           />
-          {isReadOnly ? (
-            <Row title={t('Date')} value={formatDay(draft.date)} />
-          ) : (
-            <DateRow
-              label={t('Date')}
-              value={draft.date}
-              onChange={date => change({ date })}
-            />
-          )}
+          <DateRow
+            label={t('Date')}
+            value={draft.date}
+            onChange={date => change({ date })}
+          />
         </Section>
+        <SplitSection />
         <Section>
           <FieldRow
             label={t('Notes')}
@@ -210,7 +187,6 @@ export default function TransactionScreen() {
             placeholder={t('Notes')}
             value={draft.notes}
             onChangeText={notes => change({ notes })}
-            editable={!isReadOnly}
           />
           <Row
             title={t('Cleared')}
@@ -218,14 +194,14 @@ export default function TransactionScreen() {
               <Switch
                 accessibilityLabel={t('Cleared')}
                 value={draft.isCleared}
-                disabled={isReadOnly || draft.isReconciled}
+                disabled={draft.isReconciled}
                 trackColor={{ true: theme.accentFill }}
                 onValueChange={isCleared => change({ isCleared })}
               />
             }
           />
         </Section>
-        {!isNew && !isReadOnly && (
+        {!isNew && (
           <Section>
             <Row
               title={t('Delete transaction')}

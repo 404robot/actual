@@ -39,6 +39,26 @@ export default function SettingsScreen() {
           onPress={() => void closeBudget()}
         />
       </Section>
+      <Section>
+        <Row
+          symbol="categories"
+          title={t('Categories')}
+          hasChevron
+          onPress={() => router.push('/settings/categories')}
+        />
+        <Row
+          symbol="payees"
+          title={t('Payees')}
+          hasChevron
+          onPress={() => router.push('/settings/payees')}
+        />
+        <Row
+          symbol="schedule"
+          title={t('Schedules')}
+          hasChevron
+          onPress={() => router.push('/transactions/schedules')}
+        />
+      </Section>
       <ErrorMessage message={error} />
       <Section
         title={t('Sync')}

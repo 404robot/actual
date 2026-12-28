@@ -9,6 +9,7 @@ export function getTabs(t: TFunction): Tab[] {
     { route: '(budget)', symbol: 'budget', label: t('Budget') },
     { route: 'accounts', symbol: 'accounts', label: t('Accounts') },
     { route: 'transactions', symbol: 'transactions', label: t('Transactions') },
+    { route: 'reports', symbol: 'reports', label: t('Reports') },
     { route: 'settings', symbol: 'settings', label: t('Settings') },
   ];
 }
