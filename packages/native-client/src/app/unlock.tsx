@@ -5,6 +5,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { headerItems } from '#navigation/header-items';
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
+import { useCloseSheets } from '#navigation/useCloseSheets';
 import { downloadBudget, unlockBudget } from '#session/actions';
 import { useSession } from '#session/session';
 import { useAction } from '#session/useAction';
@@ -22,6 +23,7 @@ import { Section } from '#ui/Section';
 export default function UnlockScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const closeSheets = useCloseSheets();
   const { cloudFileId, name } = useLocalSearchParams<{
     cloudFileId: string;
     name?: string;
@@ -39,7 +41,7 @@ export default function UnlockScreen() {
       return downloadBudget(cloudFileId);
     });
     if (result) {
-      router.dismissAll();
+      closeSheets();
     }
   }
 

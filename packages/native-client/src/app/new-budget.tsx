@@ -5,6 +5,7 @@ import { Stack, useRouter } from 'expo-router';
 
 import { headerItems } from '#navigation/header-items';
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
+import { useCloseSheets } from '#navigation/useCloseSheets';
 import { createBudget } from '#session/actions';
 import { useSession } from '#session/session';
 import { useAction } from '#session/useAction';
@@ -18,6 +19,7 @@ import { Section } from '#ui/Section';
 export default function NewBudgetScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const closeSheets = useCloseSheets();
   const { serverUrl, isSignedIn } = useSession();
   const [name, setName] = useState('');
   const { run, running, error } = useAction();
@@ -27,7 +29,7 @@ export default function NewBudgetScreen() {
       createBudget(name.trim() || t('My budget')),
     );
     if (result) {
-      router.dismissAll();
+      closeSheets();
     }
   }
 

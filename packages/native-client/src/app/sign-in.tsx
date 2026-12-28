@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 
 import { headerItems } from '#navigation/header-items';
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
+import { useCloseSheets } from '#navigation/useCloseSheets';
 import {
   createServerPassword,
   getLoginMethods,
@@ -24,7 +25,7 @@ import { Spinner } from '#ui/Spinner';
 
 export default function SignInScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const close = useCloseSheets();
   const { serverUrl } = useSession();
   // A server that was just installed has no password yet
   const isNewServer = useLocalSearchParams().isNewServer === 'yes';
@@ -43,10 +44,6 @@ export default function SignInScreen() {
       isActive = false;
     };
   }, []);
-
-  function close() {
-    router.dismissAll();
-  }
 
   async function submitPassword() {
     const result = await run('sign in', () =>
