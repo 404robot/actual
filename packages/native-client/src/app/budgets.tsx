@@ -47,6 +47,8 @@ export default function BudgetsScreen() {
     return () => {
       isActive = false;
     };
+    // The engine reads both by itself
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [serverUrl, isSignedIn]);
 
   function open(file: BudgetFile) {

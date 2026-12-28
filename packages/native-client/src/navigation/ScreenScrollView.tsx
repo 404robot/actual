@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 
 import { useTheme } from '#ui/theme';
 
 import { GlassScreen, useScrollInsets } from './GlassScreen';
+
+// Longer than a screen takes to slide in
+const TRANSITION_MS = 700;
 
 type ScreenScrollViewProps = {
   children: ReactNode;
@@ -19,6 +23,14 @@ export function ScreenScrollView({
 }: ScreenScrollViewProps) {
   const theme = useTheme();
   const { contentContainerStyle, ...insets } = useScrollInsets();
+  // While the screen is still moving, room for the keyboard is measured from
+  // the wrong place and the content ends up scrolled away
+  const [isSettled, setIsSettled] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSettled(true), TRANSITION_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <GlassScreen>
       <ScrollView
@@ -26,7 +38,7 @@ export function ScreenScrollView({
         contentContainerStyle={contentContainerStyle}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        automaticallyAdjustKeyboardInsets
+        automaticallyAdjustKeyboardInsets={isSettled}
         style={{ flex: 1, backgroundColor: theme.groupedBackground }}
         refreshControl={
           onRefresh && (
