@@ -55,7 +55,6 @@ export default function WelcomeScreen() {
             isBusy={running === 'open the demo'}
             onPress={() =>
               void run('open the demo', async () => {
-                await continueWithoutServer();
                 await createDemoBudget();
                 return {};
               })

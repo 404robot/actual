@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Stack, useRouter } from 'expo-router';
 
@@ -16,6 +16,7 @@ import { EmptyState } from '#ui/EmptyState';
 import { Amount } from '#ui/money';
 import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
+import { Spinner } from '#ui/Spinner';
 import { SyncNotice } from '#ui/SyncNotice';
 import { Text } from '#ui/Text';
 
@@ -41,7 +42,7 @@ export default function AccountsScreen() {
       />
       <ScreenScrollView {...pullToSync}>
         <SyncNotice />
-        {accounts == null && <ActivityIndicator />}
+        {accounts == null && <Spinner />}
         {accounts?.length === 0 && (
           <EmptyState
             symbol="accounts"

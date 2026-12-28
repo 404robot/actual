@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator } from 'react-native';
 
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -20,6 +19,7 @@ import { ErrorMessage } from '#ui/ErrorMessage';
 import { FieldRow } from '#ui/FieldRow';
 import { FormButton } from '#ui/FormButton';
 import { Section } from '#ui/Section';
+import { Spinner } from '#ui/Spinner';
 
 export default function SignInScreen() {
   const { t } = useTranslation();
@@ -83,7 +83,7 @@ export default function SignInScreen() {
         }}
       />
       <ScreenScrollView>
-        {methods == null && <ActivityIndicator />}
+        {methods == null && <Spinner />}
         {methods != null && hasPassword && (
           <Section
             title={serverUrl ?? undefined}

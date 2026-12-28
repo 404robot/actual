@@ -45,7 +45,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
-    'expo-secure-store',
+    // The keychain is used without asking for Face ID
+    ['expo-secure-store', { faceIDPermission: false }],
     'expo-web-browser',
     '@react-native-community/datetimepicker',
     [

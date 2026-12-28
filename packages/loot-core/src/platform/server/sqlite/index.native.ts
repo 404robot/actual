@@ -113,16 +113,13 @@ export function runQuery<T>(
 ): T[] | { changes: unknown } {
   verifyParamTypes(sql, params);
 
-  try {
-    const statement =
-      typeof sql === 'string'
-        ? asOpen(db).native.prepare(sql)
-        : asNativeStatement(sql);
-    return fetchAll ? (statement.all(params) as T[]) : statement.run(params);
-  } catch (error) {
-    logger.log('error', sql);
-    throw error;
-  }
+  // Failures are not logged here: applying changes tries an insert first and
+  // expects it to fail for every row that exists, thousands of times in a sync
+  const statement =
+    typeof sql === 'string'
+      ? asOpen(db).native.prepare(sql)
+      : asNativeStatement(sql);
+  return fetchAll ? (statement.all(params) as T[]) : statement.run(params);
 }
 
 export function execQuery(db: Database, sql: string) {

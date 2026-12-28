@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator } from 'react-native';
 
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -12,6 +11,7 @@ import { useSyncStatus } from '#session/useSyncStatus';
 import { ErrorMessage } from '#ui/ErrorMessage';
 import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
+import { Spinner } from '#ui/Spinner';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -71,7 +71,7 @@ export default function SettingsScreen() {
           <Row
             title={t('Sync now')}
             isAction
-            value={isSyncing ? <ActivityIndicator /> : undefined}
+            value={isSyncing ? <Spinner /> : undefined}
             onPress={() => void sync()}
           />
         )}
@@ -79,7 +79,7 @@ export default function SettingsScreen() {
           <Row
             title={t('Upload to the server')}
             isAction
-            value={running === 'upload' ? <ActivityIndicator /> : undefined}
+            value={running === 'upload' ? <Spinner /> : undefined}
             onPress={() => void run('upload', uploadBudget)}
           />
         )}

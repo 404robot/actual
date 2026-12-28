@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { monthUtils } from '@actual-app/core/native';
 import { Stack, useRouter } from 'expo-router';
@@ -16,6 +16,7 @@ import { formatMonth } from '#ui/dates';
 import { Amount, useMoneyFormat } from '#ui/money';
 import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
+import { Spinner } from '#ui/Spinner';
 import { SyncNotice } from '#ui/SyncNotice';
 import { Text } from '#ui/Text';
 
@@ -77,7 +78,7 @@ export default function BudgetScreen() {
       />
       <ScreenScrollView {...pullToSync}>
         <SyncNotice />
-        {budget ? <Budget budget={budget} /> : <ActivityIndicator />}
+        {budget ? <Budget budget={budget} /> : <Spinner />}
       </ScreenScrollView>
     </>
   );

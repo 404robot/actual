@@ -59,10 +59,19 @@ function Screens() {
   const options = useStackOptions();
   const { budget, isSetUp } = useSession();
   const hasBudget = budget != null;
+  const home = hasBudget ? '(tabs)' : isSetUp ? 'budgets' : 'welcome';
   return (
     <Stack screenOptions={options}>
-      <Stack.Protected guard={hasBudget}>
+      <Stack.Protected guard={home === '(tabs)'} redirectTo={home}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={home === 'budgets'} redirectTo={home}>
+        <Stack.Screen name="budgets" options={{ title: t('Budgets') }} />
+      </Stack.Protected>
+      <Stack.Protected guard={home === 'welcome'} redirectTo={home}>
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={hasBudget}>
         <Stack.Screen
           name="transaction"
           options={{ presentation: 'modal', headerShown: false }}
@@ -80,12 +89,6 @@ function Screens() {
           name="new-account"
           options={{ presentation: 'modal', title: t('New account') }}
         />
-      </Stack.Protected>
-      <Stack.Protected guard={isSetUp && !hasBudget}>
-        <Stack.Screen name="budgets" options={{ title: t('Budgets') }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!isSetUp && !hasBudget}>
-        <Stack.Screen name="welcome" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Screen
         name="server"

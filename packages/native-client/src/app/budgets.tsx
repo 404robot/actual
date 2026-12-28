@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator } from 'react-native';
 
 import { useFocusEffect, useRouter } from 'expo-router';
 
@@ -20,6 +19,7 @@ import { EmptyState } from '#ui/EmptyState';
 import { ErrorMessage } from '#ui/ErrorMessage';
 import { Row } from '#ui/Row';
 import { Section } from '#ui/Section';
+import { Spinner } from '#ui/Spinner';
 
 export default function BudgetsScreen() {
   const { t } = useTranslation();
@@ -93,7 +93,7 @@ export default function BudgetsScreen() {
           />
         </Section>
       )}
-      {budgets == null && <ActivityIndicator style={{ marginBottom: 28 }} />}
+      {budgets == null && <Spinner style={{ marginBottom: 28 }} />}
       {budgets?.files.length === 0 && (
         <EmptyState
           symbol="empty"
@@ -121,7 +121,7 @@ export default function BudgetsScreen() {
                 }
                 title={file.name}
                 subtitle={describe(file)}
-                value={running === key ? <ActivityIndicator /> : undefined}
+                value={running === key ? <Spinner /> : undefined}
                 hasChevron={running !== key}
                 onPress={() => open(file)}
               />
@@ -134,14 +134,14 @@ export default function BudgetsScreen() {
           symbol="add"
           title={t('Create a new budget')}
           isAction
-          value={running === 'create' ? <ActivityIndicator /> : undefined}
+          value={running === 'create' ? <Spinner /> : undefined}
           onPress={() => void run('create', () => createBudget(t('My budget')))}
         />
         <Row
           symbol="budget"
           title={t('View demo')}
           isAction
-          value={running === 'demo' ? <ActivityIndicator /> : undefined}
+          value={running === 'demo' ? <Spinner /> : undefined}
           onPress={() =>
             void run('demo', async () => {
               await createDemoBudget();

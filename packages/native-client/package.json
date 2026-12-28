@@ -5,6 +5,10 @@
   "description": "Actual for iOS and Android, with native screens",
   "license": "MIT",
   "main": "index.ts",
+  "imports": {
+    "#data/queries": "./src/data/queries.ts",
+    "#transactions/draft": "./src/transactions/draft.ts"
+  },
   "scripts": {
     "build:engine": "yarn workspace @actual-app/core build:native && yarn workspace @actual-app/native-sqlite codegen",
     "prebuild": "yarn build:engine && expo prebuild --no-install",

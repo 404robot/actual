@@ -19,7 +19,8 @@ export { monthUtils, q, util };
 export async function startEngine(host: NativeHost): Promise<void> {
   setNativeHost(host);
   process.env.ACTUAL_DOCUMENT_DIR = host.dataDir;
-  await initApp(false, '');
+  // Only the storage of the web app needs shared memory, which Hermes lacks
+  await initApp(false, '', { isSharedArrayBufferOverrideEnabled: true });
 }
 
 export function send<K extends keyof Handlers>(

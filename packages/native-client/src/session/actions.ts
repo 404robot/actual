@@ -186,6 +186,10 @@ export async function createBudget(name: string): Promise<Result> {
 export async function createDemoBudget() {
   await send('create-demo-budget');
   await refreshBudget();
+  // From the welcome screen: only now, or the list of budgets would flash up
+  if (!getSession().isSetUp) {
+    await continueWithoutServer();
+  }
 }
 
 /** Puts a budget that only exists on this phone on the server. */

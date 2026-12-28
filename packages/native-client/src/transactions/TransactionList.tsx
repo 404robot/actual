@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  SectionList,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 
 import { useRouter } from 'expo-router';
 
@@ -19,6 +13,7 @@ import { GlassScreen, useScrollInsets } from '#navigation/GlassScreen';
 import { usePullToSync } from '#session/usePullToSync';
 import { formatDay } from '#ui/dates';
 import { EmptyState } from '#ui/EmptyState';
+import { Spinner } from '#ui/Spinner';
 import { Text } from '#ui/Text';
 import { useTheme } from '#ui/theme';
 
@@ -75,7 +70,7 @@ export function TransactionList({ filter, header }: TransactionListProps) {
         ListHeaderComponent={header}
         ListEmptyComponent={
           transactions == null ? (
-            <ActivityIndicator style={styles.loading} />
+            <Spinner style={styles.loading} />
           ) : (
             <EmptyState
               symbol={filter.search ? 'search' : 'empty'}
@@ -85,7 +80,7 @@ export function TransactionList({ filter, header }: TransactionListProps) {
             />
           )
         }
-        ListFooterComponent={hasMore ? <ActivityIndicator /> : undefined}
+        ListFooterComponent={hasMore ? <Spinner /> : undefined}
         renderSectionHeader={({ section }) => (
           <Text
             variant="footnote"
