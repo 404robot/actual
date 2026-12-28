@@ -6,8 +6,8 @@ import { useTheme } from '#ui/theme';
 
 import { GlassScreen, useScrollInsets } from './GlassScreen';
 
-// Longer than a screen takes to slide in
-const TRANSITION_MS = 700;
+// Longer than a screen takes to slide in and its keyboard to open
+const TRANSITION_MS = 1500;
 
 type ScreenScrollViewProps = {
   children: ReactNode;
