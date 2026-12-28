@@ -36,6 +36,8 @@
     "build": "lage build",
     "start:ios": "yarn build:browser --mobile && yarn workspace mobile-client start:ios",
     "start:android": "yarn build:browser --mobile && yarn workspace mobile-client start:android",
+    "start:native-ios": "yarn workspace native-client start:ios",
+    "start:native-android": "yarn workspace native-client start:android",
     "build:server": "yarn build:browser && yarn workspace @actual-app/sync-server build",
     "build:browser": "./bin/package-browser",
     "build:desktop": "./bin/package-electron",

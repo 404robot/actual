@@ -1,0 +1,71 @@
+apply plugin: "com.android.library"
+// AGP 9 comes with Kotlin support and registers this extension itself
+if (project.extensions.findByName("kotlin") == null) {
+  apply plugin: "org.jetbrains.kotlin.android"
+}
+apply from: "../nitrogen/generated/android/ActualSqlite+autolinking.gradle"
+
+def reactNativeArchitectures() {
+  def value = rootProject.getProperties().get("reactNativeArchitectures")
+  return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
+}
+
+// Found through Node, as it depends on the package manager where it ends up
+def sqliteSourceDir = new File(
+  providers.exec {
+    workingDir projectDir
+    commandLine "node", "--print", "require.resolve('better-sqlite3/package.json')"
+  }.standardOutput.asText.get().trim()
+).parentFile.toPath().resolve("deps/sqlite3").toString()
+
+android {
+  namespace "com.margelo.nitro.actualbudget.sqlite"
+  compileSdkVersion rootProject.ext.compileSdkVersion
+  ndkVersion rootProject.ext.ndkVersion
+
+  defaultConfig {
+    minSdkVersion rootProject.ext.minSdkVersion
+    externalNativeBuild {
+      cmake {
+        cppFlags "-frtti -fexceptions -Wall"
+        arguments "-DANDROID_STL=c++_shared",
+                  "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
+                  "-DSQLITE_SOURCE_DIR=${sqliteSourceDir}"
+        abiFilters (*reactNativeArchitectures())
+      }
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
+    }
+  }
+
+  buildFeatures {
+    prefab true
+  }
+
+  packagingOptions {
+    // These come with React Native; packaging them twice fails the build
+    excludes = [
+      "META-INF",
+      "META-INF/**",
+      "**/libc++_shared.so",
+      "**/libfbjni.so",
+      "**/libjsi.so",
+      "**/libreactnative.so",
+      "**/libNitroModules.so"
+    ]
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+  implementation project(":react-native-nitro-modules")
+}

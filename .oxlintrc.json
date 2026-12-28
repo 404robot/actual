@@ -417,7 +417,13 @@
   },
   "overrides": [
     {
-      "files": ["**/*.cjs", "packages/eslint-plugin-actual/lib/**/*.js"],
+      "files": [
+        "**/*.cjs",
+        "packages/eslint-plugin-actual/lib/**/*.js",
+        // Loaded by Expo and Metro
+        "packages/native-client/plugins/**/*.js",
+        "packages/native-client/metro.config.js"
+      ],
       "rules": {
         "typescript/no-var-requires": "off"
       }
@@ -458,6 +464,8 @@
         "packages/loot-core/migrations/*",
         "packages/sync-server/src/app-gocardless/banks/*.ts",
         "packages/sync-server/src/app-enablebanking/banks/*.ts",
+        // expo-router finds screens by their default export
+        "packages/native-client/src/app/**/*",
         "*.config.{ts,mts,mjs}"
       ],
       "rules": {

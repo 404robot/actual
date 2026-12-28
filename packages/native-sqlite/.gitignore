@@ -1,0 +1,4 @@
+# Written by `yarn codegen`
+nitrogen/
+android/build/
+android/.cxx/

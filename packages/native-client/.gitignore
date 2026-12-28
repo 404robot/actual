@@ -1,0 +1,7 @@
+# Written by `yarn prebuild`
+/ios
+/android
+
+.expo
+dist
+expo-env.d.ts

@@ -1,0 +1,35 @@
+{
+  "name": "@actual-app/native-sqlite",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SQLite for the native iOS and Android app, with SQL functions written in JavaScript",
+  "license": "MIT",
+  "files": [
+    "src",
+    "cpp",
+    "android",
+    "nitrogen",
+    "nitro.json",
+    "*.podspec"
+  ],
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "react-native": "./src/index.ts",
+  "scripts": {
+    "codegen": "nitrogen",
+    "typecheck": "tsgo --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.0.3"
+  },
+  "devDependencies": {
+    "@typescript/native-preview": "beta",
+    "nitrogen": "0.37.2",
+    "react-native": "0.88.2",
+    "react-native-nitro-modules": "0.37.2"
+  },
+  "peerDependencies": {
+    "react-native": "*",
+    "react-native-nitro-modules": "*"
+  }
+}

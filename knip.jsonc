@@ -60,6 +60,19 @@
       "ignoreBinaries": ["bin/update-client"],
       "ignoreDependencies": ["better-sqlite3"],
     },
+    "packages/native-client": {
+      "entry": [
+        "plugins/*.js",
+        "src/app/**/*.{ts,tsx}",
+        "src/**/*.ios.{ts,tsx}",
+      ],
+      // The tests start the built server; Expo's own config names expo-updates
+      "ignoreDependencies": ["@actual-app/sync-server", "expo-updates"],
+    },
+    "packages/native-sqlite": {
+      // The C++ sources of SQLite are compiled into the Android app
+      "ignoreDependencies": ["better-sqlite3"],
+    },
     "packages/docs": {
       "entry": [
         "src/theme/**/*.{ts,tsx,js,jsx}",

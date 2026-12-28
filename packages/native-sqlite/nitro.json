@@ -1,0 +1,24 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["actualbudget", "sqlite"],
+  "ios": {
+    "iosModuleName": "ActualSqlite"
+  },
+  "android": {
+    "androidNamespace": ["actualbudget", "sqlite"],
+    "androidCxxLibName": "ActualSqlite"
+  },
+  "autolinking": {
+    "SqliteDriver": {
+      "ios": {
+        "language": "c++",
+        "implementationClassName": "HybridSqliteDriver"
+      },
+      "android": {
+        "language": "c++",
+        "implementationClassName": "HybridSqliteDriver"
+      }
+    }
+  },
+  "ignorePaths": ["**/node_modules"]
+}
