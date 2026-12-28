@@ -25,13 +25,13 @@ export default function BudgetsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { serverUrl, isSignedIn } = useSession();
-  const [budgets, setBudgets] = useState<BudgetFiles | null>(null);
+  const [budgets, setBudgets] = useState<BudgetFiles | 'failed' | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const { run, running, error } = useAction();
 
   async function refresh() {
     setIsRefreshing(true);
-    setBudgets(await loadBudgetFiles());
+    setBudgets(await loadBudgetFiles().catch(reportFailure));
     setIsRefreshing(false);
   }
 
@@ -39,11 +39,13 @@ export default function BudgetsScreen() {
     // Stable on purpose: a new function would load the list again
     useCallback(() => {
       let isActive = true;
-      void loadBudgetFiles().then(files => {
-        if (isActive) {
-          setBudgets(files);
-        }
-      });
+      void loadBudgetFiles()
+        .catch(reportFailure)
+        .then(files => {
+          if (isActive) {
+            setBudgets(files);
+          }
+        });
       return () => {
         isActive = false;
       };
@@ -74,6 +76,8 @@ export default function BudgetsScreen() {
       : t('Only on this phone');
   }
 
+  const files = budgets === 'failed' ? null : budgets;
+
   return (
     <ScreenScrollView
       onRefresh={() => void refresh()}
@@ -93,25 +97,32 @@ export default function BudgetsScreen() {
           />
         </Section>
       )}
+      {budgets === 'failed' && (
+        <EmptyState
+          symbol="problem"
+          title={t('Your budgets could not be listed')}
+          message={t('Pull down to try again.')}
+        />
+      )}
       {budgets == null && <Spinner style={{ marginBottom: 28 }} />}
-      {budgets?.files.length === 0 && (
+      {files?.files.length === 0 && (
         <EmptyState
           symbol="empty"
           title={t('No budgets yet')}
           message={t('Create your first one below.')}
         />
       )}
-      {budgets != null && budgets.files.length > 0 && (
+      {files != null && files.files.length > 0 && (
         <Section
           footer={
-            serverUrl && isSignedIn && !budgets.hasServerFiles
+            serverUrl && isSignedIn && !files.hasServerFiles
               ? t(
                   "The server can't be reached. Budgets on this phone still work.",
                 )
               : undefined
           }
         >
-          {budgets.files.map(file => {
+          {files.files.map(file => {
             const key = file.localId ?? file.cloudFileId ?? file.name;
             return (
               <Row
@@ -182,4 +193,9 @@ export default function BudgetsScreen() {
       </Section>
     </ScreenScrollView>
   );
+}
+
+function reportFailure(error: unknown) {
+  console.error('Could not list the budgets', error);
+  return 'failed' as const;
 }

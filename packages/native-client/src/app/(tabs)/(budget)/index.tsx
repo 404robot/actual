@@ -176,7 +176,8 @@ function CategoryRow({ category, month, isTracking }: CategoryRowProps) {
       : undefined
     : t('{{budgeted}} budgeted, {{activity}} spent', {
         ...amounts,
-        activity: format(-category.activity),
+        // Not `-activity`, which turns nothing into -0.00
+        activity: format(0 - category.activity),
       });
   return (
     <Row
