@@ -1,6 +1,6 @@
 import { MemoryRouter } from 'react-router';
 
-import { act, render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createTestAppStore, TestProviders } from '#mocks';
@@ -108,5 +108,22 @@ describe('MobileNavTabs', () => {
     });
 
     expect(store.getState().notifications.inset?.bottom).toBe(defaultBottom);
+  });
+
+  it('exposes each tab to screen readers as a single target', () => {
+    render(
+      <TestProviders store={createTestAppStore()}>
+        <MemoryRouter initialEntries={['/budget']}>
+          <MobileNavTabs />
+        </MemoryRouter>
+      </TestProviders>,
+    );
+
+    const tab = screen.getByRole('link', { name: 'Budget' });
+    expect(tab).toHaveAttribute('aria-current', 'page');
+    expect(tab).toHaveTextContent('Budget');
+    for (const child of tab.childNodes) {
+      expect(child).toHaveAttribute('aria-hidden', 'true');
+    }
   });
 });

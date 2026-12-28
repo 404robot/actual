@@ -264,6 +264,7 @@ type NavTabIconProps = {
   width: number;
   height: number;
   style?: CSSProperties;
+  'aria-hidden'?: boolean;
 };
 
 type NavTabProps = {
@@ -278,6 +279,9 @@ function NavTab({ Icon: TabIcon, name, path, style, onClick }: NavTabProps) {
   return (
     <NavLink
       to={path}
+      // VoiceOver on iOS only treats the whole tab as the target when nothing
+      // inside it can be focused on its own.
+      aria-label={name}
       style={({ isActive }) => ({
         ...styles.noTapHighlight,
         alignItems: 'center',
@@ -292,8 +296,13 @@ function NavTab({ Icon: TabIcon, name, path, style, onClick }: NavTabProps) {
       })}
       onClick={onClick}
     >
-      <TabIcon width={22} height={22} style={{ minHeight: '22px' }} />
-      {name}
+      <TabIcon
+        width={22}
+        height={22}
+        style={{ minHeight: '22px' }}
+        aria-hidden
+      />
+      <span aria-hidden>{name}</span>
     </NavLink>
   );
 }
