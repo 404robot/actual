@@ -65,9 +65,10 @@ export default function NewAccountScreen() {
         })}
       />
       <ScreenScrollView>
-        <Section>
+        <Section title={t('Name')}>
           <FieldRow
             label={t('Name')}
+            isLabelHidden
             placeholder={t('Checking')}
             value={name}
             onChangeText={setName}

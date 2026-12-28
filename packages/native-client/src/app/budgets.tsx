@@ -5,7 +5,6 @@ import { useRouter } from 'expo-router';
 
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
 import {
-  createBudget,
   createDemoBudget,
   downloadBudget,
   openBudget,
@@ -144,8 +143,7 @@ export default function BudgetsScreen() {
           symbol="add"
           title={t('Create a new budget')}
           isAction
-          value={running === 'create' ? <Spinner /> : undefined}
-          onPress={() => void run('create', () => createBudget(t('My budget')))}
+          onPress={() => router.push('/new-budget')}
         />
         <Row
           symbol="budget"

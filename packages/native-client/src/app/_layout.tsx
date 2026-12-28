@@ -91,6 +91,10 @@ function Screens() {
         />
       </Stack.Protected>
       <Stack.Screen
+        name="new-budget"
+        options={{ presentation: 'modal', title: t('New budget') }}
+      />
+      <Stack.Screen
         name="server"
         options={{ presentation: 'modal', title: t('Server') }}
       />
