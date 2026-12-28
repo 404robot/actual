@@ -1,7 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 import { ScreenScrollView } from '#navigation/ScreenScrollView';
 import {
@@ -35,22 +35,19 @@ export default function BudgetsScreen() {
     setIsRefreshing(false);
   }
 
-  useFocusEffect(
-    // Stable on purpose: a new function would load the list again
-    useCallback(() => {
-      let isActive = true;
-      void loadBudgetFiles()
-        .catch(reportFailure)
-        .then(files => {
-          if (isActive) {
-            setBudgets(files);
-          }
-        });
-      return () => {
-        isActive = false;
-      };
-    }, []),
-  );
+  useEffect(() => {
+    let isActive = true;
+    void loadBudgetFiles()
+      .catch(reportFailure)
+      .then(files => {
+        if (isActive) {
+          setBudgets(files);
+        }
+      });
+    return () => {
+      isActive = false;
+    };
+  }, [serverUrl, isSignedIn]);
 
   function open(file: BudgetFile) {
     if (file.localId) {
