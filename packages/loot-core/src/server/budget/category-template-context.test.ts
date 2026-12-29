@@ -1063,6 +1063,42 @@ describe('CategoryTemplateContext', () => {
       const result = CategoryTemplateContext.runBy(instance);
       expect(result.toBudget).toBe(66500); // (1000 + 2000 - 5) / 3
     });
+
+    describe('after the target month of a yearly target', () => {
+      function budgetFor(month: string, fromLastMonth: number) {
+        const yearlyTarget: ByTemplate = {
+          type: 'by',
+          amount: 30,
+          month: '2024-11',
+          annual: true,
+          directive: 'template',
+          priority: 1,
+        };
+        return CategoryTemplateContext.runBy(
+          new TestCategoryTemplateContext(
+            [yearlyTarget],
+            instance.category,
+            month,
+            fromLastMonth,
+            0,
+          ),
+        ).toBudget;
+      }
+
+      it.each([
+        { month: '2024-12', fromLastMonth: 0 },
+        { month: '2025-01', fromLastMonth: 250 },
+      ])('budgets for the next year in $month once spent', args => {
+        expect(budgetFor(args.month, args.fromLastMonth)).toBe(250);
+      });
+
+      it.each([
+        { month: '2024-12', fromLastMonth: 3000 },
+        { month: '2025-01', fromLastMonth: 3250 },
+      ])('budgets for the next year in $month while still unspent', args => {
+        expect(budgetFor(args.month, args.fromLastMonth)).toBe(250);
+      });
+    });
   });
 
   describe('template priorities', () => {
